@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Home - User Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Welcome, {{ user['firstname'] }} {{ user['lastname'] }}!</h1>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Your Profile Information</h2>
+    </div>
+    <div class="card-body">
+        <div class="info-grid">
+            <div class="info-item">
+                <label>First Name:</label>
+                <span>{{ user['firstname'] }}</span>
+            </div>
+            <div class="info-item">
+                <label>Last Name:</label>
+                <span>{{ user['lastname'] }}</span>
+            </div>
+            <div class="info-item">
+                <label>Email:</label>
+                <span>{{ user['email'] }}</span>
+            </div>
+            <div class="info-item">
+                <label>Phone:</label>
+                <span>{{ user['phone'] if user['phone'] else 'Not provided' }}</span>
+            </div>
+            <div class="info-item">
+                <label>Role:</label>
+                <span class="badge badge-{{ 'primary' if user['is_admin'] else 'secondary' }}">
+                    {{ 'Administrator' if user['is_admin'] else 'User' }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

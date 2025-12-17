@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: user-management-flask
+    env: python
+    region: oregon
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DB_PATH
+        value: /opt/render/project/src/users.db
+      - key: DEFAULT_ADMIN_EMAIL
+        value: admin@example.com
+      - key: DEFAULT_ADMIN_FIRSTNAME
+        value: Admin
+      - key: DEFAULT_ADMIN_LASTNAME
+        value: User
+      - key: DEFAULT_ADMIN_PASSWORD
+        sync: false
+      - key: DEFAULT_ADMIN_PHONE
+        value: "0000000000"
+      - key: PBKDF2_ITERATIONS
+        value: "100000"
+      - key: SALT_LENGTH
+        value: "32"
+      - key: MIN_PASSWORD_LENGTH
+        value: "8"
+      - key: MIN_NAME_LENGTH
+        value: "2"
+      - key: MAX_NAME_LENGTH
+        value: "50"

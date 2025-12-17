@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - User Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Manage Users</h1>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>User Management</h2>
+    </div>
+    <div class="card-body">
+        <!-- Filters -->
+        <div class="filters">
+            <div class="filter-group">
+                <input type="text" id="searchKeyword" placeholder="Search by name or email..." 
+                       value="{{ keyword }}" class="search-input">
+            </div>
+            <div class="filter-group">
+                <select id="statusFilter" class="filter-select">
+                    <option value="all" {{ 'selected' if status_filter == 'all' else '' }}>All Status</option>
+                    <option value="Active" {{ 'selected' if status_filter == 'Active' else '' }}>Active</option>
+                    <option value="Awaiting Approval" {{ 'selected' if status_filter == 'Awaiting Approval' else '' }}>Awaiting Approval</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="table-container">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <tr>
+                        <td colspan="7" class="loading">Loading users...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/users.js') }}"></script>
+{% endblock %}
