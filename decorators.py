@@ -28,6 +28,12 @@ def login_required(f):
         if 'user_id' not in session:
             flash('Please log in to access this page.')
             return redirect(url_for('login'))
+        
+        # Check if password change is required (except for change_password route)
+        if session.get('must_change_password') and f.__name__ != 'change_password':
+            flash('You must change your password first.')
+            return redirect(url_for('change_password'))
+        
         return f(*args, **kwargs)
     return decorated_function
 

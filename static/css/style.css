@@ -155,6 +155,65 @@ main {
     margin-top: 10px;
 }
 
+.alert-warning {
+    background-color: #fff3cd;
+    border-color: #ffeaa7;
+    color: #856404;
+}
+
+.alert-warning p {
+    margin: 10px 0 0 0;
+}
+
+/* Password Change Notice */
+.password-notice {
+    background-color: #fff9e6;
+    border-left: 4px solid #f39c12;
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 4px;
+}
+
+.password-notice .notice-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 8px;
+}
+
+.password-notice .notice-text {
+    color: #555;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Password Requirements */
+.password-requirements {
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 4px;
+}
+
+.password-requirements .requirements-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 12px;
+}
+
+.password-requirements .requirements-list {
+    margin: 0;
+    padding-left: 20px;
+    color: #555;
+}
+
+.password-requirements .requirements-list li {
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
 /* Page Header */
 .page-header {
     margin-bottom: 30px;

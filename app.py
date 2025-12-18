@@ -10,7 +10,7 @@ from decorators import login_required, admin_required
 from db_operations import (
     get_user_by_id, get_all_users, update_user_status,
     delete_user, update_user_info, update_user_password,
-    verify_user_credentials, create_user, get_user_salt
+    verify_user_credentials, create_user, get_user_salt, set_needs_password_change
 )
 
 # Initialize Flask app
@@ -91,6 +91,13 @@ def login():
             session['user_id'] = user['user_id']
             session['is_admin'] = bool(user['is_admin'])
             session['email'] = email
+            
+            # Check if user needs to change password (first login with temp password)
+            if user['needs_password_change']:
+                session['must_change_password'] = True
+                flash('You must change your temporary password before continuing.')
+                return redirect(url_for('change_password'))
+            
             flash('Login successful!')
             return redirect(url_for('home'))
         
@@ -103,6 +110,11 @@ def login():
 @login_required
 def home():
     """User dashboard"""
+    # Redirect to change password if required
+    if session.get('must_change_password'):
+        flash('You must change your password first.')
+        return redirect(url_for('change_password'))
+    
     user = get_user_by_id(session['user_id'], DB_PATH)
     return render_template('home.html', user=user)
 
@@ -111,25 +123,35 @@ def home():
 @login_required
 def change_password():
     """Change user password"""
+    must_change = session.get('must_change_password', False)
+    
     if request.method == 'POST':
         new_password = request.form['new_password']
         confirm_password = request.form['confirm_password']
 
         # Validate password
-        is_valid, error_message = validate_password(new_password, confirm_password, app.config)
+        is_valid, error_message = validate_password(new_password, app.config)
         if not is_valid:
             flash(error_message)
-            return render_template('change_password.html')
+            return render_template('change_password.html', must_change=must_change)
+        
+        # Check passwords match
+        if new_password != confirm_password:
+            flash('Passwords do not match.')
+            return render_template('change_password.html', must_change=must_change)
 
-        # Update password
+        # Update password (this clears needs_password_change flag)
         salt = get_user_salt(session['user_id'], DB_PATH)
         new_hash = hash_password(new_password, salt)
         update_user_password(session['user_id'], new_hash, salt, DB_PATH)
         
+        # Clear the forced password change flag from session
+        session.pop('must_change_password', None)
+        
         flash('Password changed successfully!')
         return redirect(url_for('home'))
     
-    return render_template('change_password.html')
+    return render_template('change_password.html', must_change=must_change)
 
 
 # Admin Routes
@@ -176,6 +198,7 @@ def approve(user_id):
     temp_hash = hash_password(temp_password, salt)
     
     update_user_password(user_id, temp_hash, salt, DB_PATH)
+    set_needs_password_change(user_id, True, DB_PATH)  # Require password change on first login
     update_user_status(user_id, 'Active', DB_PATH)
     
     flash(f'User approved! Temporary password: {temp_password}')

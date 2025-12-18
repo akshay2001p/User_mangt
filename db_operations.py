@@ -39,10 +39,12 @@ def get_user_by_id(user_id, db_path):
     user = conn.execute('''
         SELECT u.id as user_id, u.firstname, u.lastname, u.email,
                uc.phone,
+               ucred.needs_password_change,
                ur.role_name, ur.is_admin,
                us.status as status_name, us.is_protected
         FROM users u
         LEFT JOIN user_contacts uc ON u.id = uc.user_id
+        LEFT JOIN user_credentials ucred ON u.id = ucred.user_id
         LEFT JOIN user_roles ur ON u.id = ur.user_id
         LEFT JOIN user_status us ON u.id = us.user_id
         WHERE u.id = ?
@@ -126,7 +128,9 @@ def update_user_info(user_id, firstname, lastname, email, phone, role, db_path):
 def update_user_password(user_id, password_hash, salt, db_path):
     """Update user password"""
     conn = sqlite3.connect(db_path)
-    conn.execute('UPDATE user_credentials SET password_hash = ?, salt = ? WHERE user_id = ?',
+    conn.execute('''UPDATE user_credentials 
+                    SET password_hash = ?, salt = ?, needs_password_change = 0, last_password_change = CURRENT_TIMESTAMP 
+                    WHERE user_id = ?''',
                  (password_hash, salt, user_id))
     conn.commit()
     conn.close()
@@ -139,7 +143,7 @@ def verify_user_credentials(email, password, check_password_func, db_path):
     
     user = conn.execute('''
         SELECT u.id as user_id, u.firstname, u.lastname, u.email,
-               uc.password_hash, uc.salt,
+               uc.password_hash, uc.salt, uc.needs_password_change,
                ur.role_name, ur.is_admin,
                us.status as status_name
         FROM users u
@@ -194,3 +198,12 @@ def create_user(firstname, lastname, email, phone, password_hash, salt, db_path)
     conn.commit()
     conn.close()
     return user_id
+
+
+def set_needs_password_change(user_id, needs_change, db_path):
+    """Set needs_password_change flag for user"""
+    conn = sqlite3.connect(db_path)
+    conn.execute('UPDATE user_credentials SET needs_password_change = ? WHERE user_id = ?',
+                 (1 if needs_change else 0, user_id))
+    conn.commit()
+    conn.close()
