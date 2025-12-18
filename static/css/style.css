@@ -240,6 +240,7 @@ main {
 .card-header h2, .card-header h3 {
     color: #2c3e50;
     font-size: 1.5rem;
+    padding: 20px;
 }
 
 .card-body {
